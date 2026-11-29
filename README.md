@@ -36,10 +36,17 @@ npm ci
 bash check.sh      # format, lint, typecheck, tests
 npm run dev        # local dev server
 npm run build      # static build in dist/
-npm run e2e        # Playwright end-to-end tests (needs: npx playwright install chromium)
+npm run e2e        # Playwright end-to-end tests (needs: npx playwright install chromium,
+                   # or set PW_CHROMIUM=/path/to/chromium to use an installed browser)
 ```
 
 ## Demo
+![Results on desktop](docs/screenshot-desktop.png)
+
+<img src="docs/screenshot-mobile.png" alt="Results at 375px width" width="240" />
+
+(Screenshots use synthetic grayscale images generated in the e2e suite; regenerate with `SCREENSHOTS=1 npm run e2e -- screenshots`.)
+
 Open the live page, drop a folder of photos (or use the folder picker) and see grouped duplicates with per-file size and dimensions. A similarity slider regroups live, and a checkbox also matches rotated or mirrored copies; the best photo (most pixels, then largest file) in each group is pre-marked Keep and the rest Remove. Click or press Space/K to toggle, R to reset a group, arrows to move, E or the button to export a CSV. Nothing is deleted; the CSV is a list for you to act on.
 
 ## Design decisions & trade-offs
@@ -61,7 +68,7 @@ All controls are real buttons or inputs and keyboard reachable, thumbnails are e
 - [x] Day 4: similarity slider, keep/remove review, CSV export
 - [x] Day 5: orientation-invariant matching, exact-duplicate fast path, 10k benchmark
 - [x] Day 6: design tokens, manual theme toggle, loading/error states, Playwright e2e
-- [x] Day 7: precision/recall evaluation, accessibility pass (screenshots still to do)
+- [x] Day 7: precision/recall evaluation, accessibility pass, screenshots, e2e for the rotation checkbox
 
 ## License
 MIT. See [LICENSE](LICENSE).

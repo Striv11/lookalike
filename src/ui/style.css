@@ -247,3 +247,8 @@ h1 {
   gap: 0.35rem;
   font-size: 0.9rem;
 }
+
+/* author display rules (flex) would otherwise beat the UA [hidden] style */
+[hidden] {
+  display: none !important;
+}

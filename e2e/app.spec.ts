@@ -33,6 +33,8 @@ test("groups a resized duplicate, ignores the odd one out and reports the broken
   await expect(page.locator('.thumb:has-text("a-big.png")')).toHaveClass(/keep/);
   await expect(page.locator('.thumb:has-text("a-small.png")')).toHaveClass(/remove/);
   await expect(page.locator("#removals")).toHaveText("1 marked for removal");
+  // the progress bar must disappear once the scan is done
+  await expect(page.locator("#status")).toBeHidden();
 });
 
 test("clicking and keyboard toggle marks; R resets the group", async ({ page }) => {
@@ -76,9 +78,16 @@ test("theme toggle cycles and sets data-theme", async ({ page }) => {
 });
 
 test("pick buttons are keyboard-focusable and open the file chooser", async ({ page }) => {
+  // Chromium does not surface directory pickers as "filechooser" events, so the
+  // chooser itself is exercised through the files button; the folder button only
+  // needs to be keyboard reachable.
+  await page.waitForLoadState("networkidle"); // handlers attach when the module has run
   const folder = page.getByRole("button", { name: "Choose folder" });
   await folder.focus();
   await expect(folder).toBeFocused();
+  const pick = page.getByRole("button", { name: "Choose files" });
+  await pick.focus();
+  await expect(pick).toBeFocused();
   const [chooser] = await Promise.all([
     page.waitForEvent("filechooser"),
     page.keyboard.press("Enter"),
@@ -95,4 +104,19 @@ test("marks are exposed as checkboxes with a checked state", async ({ page }) =>
     "aria-checked",
     "false",
   );
+});
+
+test("rotation checkbox merges a rotated copy that the default radius keeps apart", async ({
+  page,
+}) => {
+  const rotated = grayPng(256, 256, (u, v) => sceneA(v, 1 - u));
+  await page
+    .locator("#pick-files")
+    .setInputFiles([files[0]!, { name: "a-rot.png", mimeType: "image/png", buffer: rotated }]);
+  await expect(page.locator(".thumb")).toHaveCount(0);
+  await page.getByLabel("Match rotated or flipped copies").check();
+  await expect(page.locator(".group")).toHaveCount(1);
+  await expect(page.locator(".group .thumb")).toHaveCount(2);
+  await page.getByLabel("Match rotated or flipped copies").uncheck();
+  await expect(page.locator(".group")).toHaveCount(0);
 });

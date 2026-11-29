@@ -47,3 +47,11 @@ Newest entries at the bottom. Each entry records what actually changed, what was
 - Not verified: the Playwright browser is not installed in this environment, so the e2e suite (including two new tests for the buttons and checkbox roles) did not run today. Please run `npm run e2e` where a browser exists. Screenshots could not be produced for the same reason.
 - Learned: my first recall assertion (0.95 with brightness included) was too optimistic; the measured number contradicted it, so I split the brightness case out and documented it rather than hiding it.
 - Next: run e2e, add README screenshots and a landing section; stretch: IndexedDB hash cache.
+
+## 2026-11-29 (Day 7 wrap-up)
+- Found a system Chromium and added an optional `PW_CHROMIUM` env var to `playwright.config.ts`, so the e2e suite finally ran here: 18/18 pass (desktop + mobile).
+- Real bug found by the screenshot: `.status { display: flex }` overrode the `hidden` attribute, so the progress bar and spinner stayed visible after every scan since Day 3. Added a global `[hidden] { display: none !important }` and an e2e assertion that fails without it (verified).
+- e2e fixes: the keyboard file-chooser test was flaky because it pressed Enter before the module attached handlers (now waits for network idle), and Chromium does not emit `filechooser` for directory inputs, so the chooser is exercised via "Choose files". New e2e: rotation checkbox merges a rotated copy only when enabled.
+- Added `e2e/screenshots.spec.ts` (opt-in via `SCREENSHOTS=1`) and README screenshots at desktop and 375px.
+- Learned: yesterday's unverified a11y changes held up; the visible bug was hiding in plain sight until something rendered the page.
+- Next (stretch): IndexedDB hash cache for instant re-scans; a landing/how-it-works section.
